@@ -7,6 +7,9 @@ import { Hud } from './hud.js';
 import { Input } from './input.js';
 import { EngineAudio } from './audio.js';
 import { CameraRig } from './views.js';
+import { Gauges } from './gauges.js';
+import { Minimap } from './minimap.js';
+import { FUEL_START } from './fuelDamage.js';
 import {
   MISSIONS, buildMissionProps, createMission, stepMission, missionObjective,
   missionProgress, missionTouchdown, setMissionVisibility,
@@ -21,15 +24,18 @@ const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x2a3a66, 900, 5200);
+scene.fog = new THREE.Fog(0xdfa882, 1100, 6200);
 
 const world = buildWorld(scene);
 const aircraft = buildAircraft();
 scene.add(aircraft.group);
 const rings = buildRings();
 for (const r of rings.meshes) scene.add(r.mesh);
+for (const line of aircraft.trails.lines) scene.add(line);
 const missionProps = buildMissionProps(scene);
 
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 14000);
@@ -37,6 +43,23 @@ const rig = new CameraRig(camera, aircraft);
 const input = new Input(window);
 const hud = new Hud(document);
 const audio = new EngineAudio();
+const gauges = new Gauges(document);
+// Live objective blips for the scrolling minimap.
+function objectiveTargets() {
+  if (state !== STATE.FLY || !mission) return [];
+  const p = (o) => ({ x: o.position.x, z: o.position.z });
+  if (mission.id === 'rings') {
+    const nr = nextRing(rings);
+    return nr ? [{ ...p(nr.mesh), color: '#ffd257' }] : [];
+  }
+  if (mission.id === 'cargo') {
+    if (mission.phase === 0) return [{ ...p(missionProps.pickup), color: '#ffb52e' }];
+    return [{ ...p(missionProps.drop.children[0]), color: '#2bd06a' }];
+  }
+  if (mission.phase === 0) return [{ ...p(missionProps.holding), color: '#38e0ff' }];
+  return [{ x: 30, z: -420, color: '#ffe066' }];   // Runway 09 threshold
+}
+const minimap = new Minimap(document, world, objectiveTargets);
 
 const STATE = { MENU: 0, FLY: 1, DONE: 2 };
 let state = STATE.MENU;
@@ -99,6 +122,10 @@ function endFlight(won, text) {
   const menu = document.getElementById('menu');
   menu.querySelector('h2').textContent = finishText;
   menu.querySelector('button').textContent = 'FLY AGAIN';
+  const starEl = document.getElementById('stars');
+  const grade = String(finishText).split(' ')[0];
+  const stars = { BUTTER: 3, FIRM: 2, HARD: 1 }[grade] ?? 0;
+  starEl.textContent = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
   menu.style.display = 'flex';
 }
 
@@ -146,6 +173,7 @@ function frame() {
       weight: cargoWeight,
     });
     audio.setThrottle(aircraft.throttle);
+    aircraft.trails.update(aircraft, !aircraft.onGround, dt);
 
     // Ground contact: sea is a ditch, deck/grass is a graded touchdown,
     // a mountain face is a crash.
@@ -163,6 +191,10 @@ function frame() {
         aircraft.pos.y = gY;
         aircraft.onGround = true;
         const grade = touchdownHit(cond, vsDown, kt);
+        // Visible impact feedback: sea splash, wreck fireball, or touchdown sparks.
+        world.burst(aircraft.pos.x, Math.max(gY, 1) + 1.5, aircraft.pos.z,
+          gY <= 0 ? 0xbfe8ff : grade === 'WRECKED ON TOUCHDOWN' ? 0xff7030 : 0xffd9a0,
+          gY <= 0 ? 34 : 24, gY <= 0 ? 30 : 24, gY <= 0 ? 34 : 26);
         if (mission.id === 'landing' && mission.phase >= 1 && onDeck && grade !== 'WRECKED ON TOUCHDOWN') {
           const td = missionTouchdown(mission, grade, kt);
           score += td.score;
@@ -198,6 +230,14 @@ function frame() {
   rig.update(dt, state === STATE.FLY);
   hud.update(probeState(), cond, mission, rings, missionObjective(mission), missionProgress(mission, rings));
   world.animate(clock.elapsedTime);
+  const ps = probeState();
+  gauges.setVisible(rig.mode === 'cockpit' && state === STATE.FLY);
+  gauges.update({
+    spdKt: ps.spd, altFt: ps.alt, hdg: ps.hdg, thr: aircraft.throttle,
+    vsFpm: ps.vs, roll: aircraft.roll, pitch: aircraft.pitch,
+    fuelFrac: Math.max(0, cond.fuel) / FUEL_START, dmg: cond.damage,
+  });
+  minimap.update(aircraft);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -210,7 +250,7 @@ if (shotName && isShotName(shotName)) {
   let stagedFrames = 0;
   const tick = () => {
     stagedFrames += 1;
-    if (stagedFrames === 40) window.__shotReady = true;
+    if (stagedFrames === 40) { window.__shotReady = true; console.log('SHOT-READY'); }
     else requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

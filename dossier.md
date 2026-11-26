@@ -1,6 +1,6 @@
-# Skyhaven Drift — dossier
+# Duskrunner: Golden Isle Air Rally — dossier
 
-**Game:** Skyhaven Drift — an original sunset-archipelago flight-trial with three sortie types. (Original name; no collision with any commercial flight game.)
+**Game:** Duskrunner: Golden Isle Air Rally — an original sunset-archipelago flight-trial with three sortie types. (Original name; no collision with any commercial flight game.)
 
 ## Premise
 Fly the *Puffin Mk.II* (original aircraft name) off Runway 09 at Havenrock Airfield over a procedurally generated sunset archipelago. Three missions with different goals turn every sortie into fuel and throttle decisions.
@@ -33,5 +33,5 @@ Fuel burns faster at high throttle; overspeed, stalls and hard touchdowns bend t
 - **Complete flight game:** cover shows chase view over recognisable island terrain, aircraft in frame with instruments lit, runway AND a target ring ahead, ALT/SPD/HDG on the HUD.
 - **Fun and depth:** three mission goal types; fuel burn and damage (fuelDamage.js) make throttle and turn discipline a real decision each sortie.
 - **Feel and polish:** frame-rate-independent control damping at all speeds, smoothed chase camera that never fights the pilot, graded readable landings/crashes.
-- **Look and originality:** one sunset palette across sky/sea/terrain; an assembled low-poly aircraft with panel glow, beacon, strobes and prop disc; original names throughout (Skyhaven Drift, Puffin Mk.II, Havenrock, drift rings).
+- **Look and originality:** one sunset palette across sky/sea/terrain; an assembled low-poly aircraft with panel glow, beacon, strobes and prop disc; original names throughout (Duskrunner: Golden Isle Air Rally, Puffin Mk.II, Havenrock, drift rings).
 - **Structure:** one job per file — aircraft, world, rings, missions, fuelDamage, hud, views, shots, audio, input, main — each named for what it does.

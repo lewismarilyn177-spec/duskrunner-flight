@@ -20,7 +20,7 @@ export function buildRings() {
     const r = ROUTE[i];
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(26, 2.6, 10, 36),
-      new THREE.MeshStandardMaterial({ color: 0x38e0ff, emissive: 0x0e7fa0, roughness: 0.4 }),
+      new THREE.MeshStandardMaterial({ color: 0xffb830, emissive: 0xff9a10, emissiveIntensity: 1.5, roughness: 0.4 }),
     );
     ring.position.set(r.x, r.y, r.z);
     ring.lookAt(i + 1 < ROUTE.length
@@ -57,7 +57,7 @@ export function stepRings(rings, aircraft, dt) {
 export function resetRings(rings) {
   for (const r of rings.meshes) {
     r.cleared = false;
-    r.mesh.material.color.set(0x38e0ff);
-    r.mesh.material.emissive.set(0x0e7fa0);
+    r.mesh.material.color.set(0xffb830);
+    r.mesh.material.emissive.set(0xff9a10);
   }
 }

@@ -1,4 +1,4 @@
-// Skyhaven Drift — competition entrypoint (Node 22, standard library only).
+// Duskrunner: Golden Isle Air Rally — competition entrypoint (Node 22, standard library only).
 //
 // The game itself lives in game/ as plain static ES modules (three.js vendored
 // under game/vendor/). This program stages the entry for the grader: it copies
@@ -41,4 +41,4 @@ writeFileSync(
   }),
 );
 
-console.log(`Staged Skyhaven Drift to ${outDir}: game/, screenshots/ (${shotNames.length}), dossier.json.`);
+console.log(`Staged Duskrunner: Golden Isle Air Rally to ${outDir}: game/, screenshots/ (${shotNames.length}), dossier.json.`);

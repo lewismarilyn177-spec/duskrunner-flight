@@ -2,46 +2,63 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Skyhaven Drift</title>
+<title>Duskrunner: Golden Isle Air Rally</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23ffd98a'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #101018; font-family: "Segoe UI", Arial, sans-serif; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #141018; font-family: "Segoe UI", Arial, sans-serif; }
   #game-canvas { display: block; width: 100%; height: 100%; }
-  #hud { position: absolute; inset: 0; pointer-events: none; color: #cfeaff; text-shadow: 0 0 6px rgba(0,140,255,.8); }
-  .panel { position: absolute; font: 600 15px/1.3 monospace; letter-spacing: 1px; }
-  #alt-box { right: 24px; top: 38%; text-align: right; }
-  #spd-box { right: 24px; top: 52%; text-align: right; }
-  #vsi-box { right: 24px; top: 59%; text-align: right; }
-  #hdg-box { left: 50%; transform: translateX(-50%); top: 12px; }
-  #hdg-tape { width: 260px; height: 22px; overflow: hidden; position: relative; border-bottom: 2px solid rgba(120,200,255,.7); }
-  #hdg-strip { position: absolute; top: 0; white-space: nowrap; font: 12px monospace; color: #9fdcff; }
-  #hdg-readout { text-align: center; margin-top: 2px; color: #ffd98a; background: rgba(10,14,30,.55); }
-  #goal-box { left: 50%; transform: translateX(-50%); top: 72px; text-align: center; font-size: 13px; color: #ffd98a; }
-  #prog-box { left: 50%; transform: translateX(-50%); top: 94px; text-align: center; font-size: 13px; color: #9fdcff; }
-  #score-box { left: 24px; top: 20px; }
-  #fuel-box { left: 24px; top: 44px; color: #ffd98a; }
-  #dmg-box { left: 24px; top: 68px; color: #9fdcff; }
-  #msg { left: 50%; transform: translateX(-50%); top: 30%; font-size: 22px; color: #ffe9a8; text-align: center; }
-  #throttle-box { right: 24px; bottom: 24px; text-align: right; }
-  #help-card { position: absolute; left: 24px; bottom: 24px; display: none; padding: 12px 16px; font: 13px/1.7 monospace;
-               background: rgba(10,14,30,.8); border: 1px solid rgba(120,200,255,.45); border-radius: 8px; color: #cfeaff; }
+  #hud { position: absolute; inset: 0; pointer-events: none; color: #ffe4b8; text-shadow: 0 1px 4px rgba(60,20,0,.7); }
+  .panel { position: absolute; font: 600 14px/1.3 monospace; letter-spacing: 1px;
+           background: rgba(24,16,10,.42); padding: 4px 10px; border-radius: 8px;
+           border: 1px solid rgba(255,200,140,.25); backdrop-filter: blur(2px); }
+  #alt-box { right: 24px; top: 36%; text-align: right; color: #ffd98a; }
+  #spd-box { right: 24px; top: 42%; text-align: right; color: #ffd98a; }
+  #vsi-box { right: 24px; top: 48%; text-align: right; font-size: 12px; color: #ffcda0; }
+  #hdg-box { left: 50%; transform: translateX(-50%); top: 12px; text-align: center; }
+  #hdg-tape { width: 260px; height: 22px; overflow: hidden; position: relative; border-bottom: 2px solid rgba(255,200,140,.65); }
+  #hdg-strip { position: absolute; top: 0; white-space: nowrap; font: 12px monospace; color: #ffdfae; }
+  #hdg-readout { margin-top: 2px; color: #ffe9c8; }
+  #goal-box { left: 50%; transform: translateX(-50%); top: 76px; text-align: center; font-size: 13px; color: #ffe9a8; }
+  #prog-box { left: 50%; transform: translateX(-50%); top: 98px; text-align: center; font-size: 12px; color: #ffcda0; }
+  #score-box { left: 24px; top: 20px; color: #ffe9c8; }
+  #fuel-box { left: 24px; top: 54px; color: #ffd98a; }
+  #dmg-box { left: 24px; top: 86px; font-size: 12px; color: #ffcda0; }
+  #msg { position: absolute; left: 50%; transform: translateX(-50%); top: 26%; font: 700 24px monospace;
+         letter-spacing: 2px; color: #fff3d0; text-align: center;
+         text-shadow: 0 0 18px rgba(255,170,60,.55), 0 2px 6px rgba(60,20,0,.8); }
+  #throttle-box { right: 24px; bottom: 224px; text-align: right; color: #ffd98a; }
+  #minimap { position: absolute; right: 22px; bottom: 22px; width: 188px; height: 188px;
+             border-radius: 50%; filter: drop-shadow(0 4px 14px rgba(0,0,0,.5)); }
+  #fuel-dial { position: absolute; left: 22px; bottom: 22px; width: 150px; height: 150px;
+               border-radius: 50%; filter: drop-shadow(0 4px 14px rgba(0,0,0,.5)); }
+  #gauges { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; width: 640px; height: 196px; }
+  #help-card { position: absolute; right: 24px; bottom: 250px; display: none; padding: 12px 16px; font: 12px/1.7 monospace;
+               background: rgba(20,14,8,.82); border: 1px solid rgba(255,200,140,.45); border-radius: 10px; color: #ffe4b8; }
   #menu { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-          background: rgba(8,10,22,.72); pointer-events: auto; }
-  #menu .card { max-width: 560px; padding: 28px 36px; border: 1px solid rgba(120,200,255,.5); border-radius: 10px;
-                background: rgba(12,16,34,.9); color: #dff1ff; }
-  #menu h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: 2px; color: #ffd98a; }
-  #menu h2 { margin: 0 0 14px; font-size: 13px; font-weight: 400; color: #8fc6e8; letter-spacing: 1px; }
-  #menu p { font-size: 14px; line-height: 1.6; margin: 6px 0; }
+          background: radial-gradient(ellipse at 50% 30%, rgba(50,26,10,.45), rgba(10,8,16,.78)); pointer-events: auto; }
+  #menu .card { max-width: 580px; padding: 30px 40px; border: 1px solid rgba(255,200,140,.45); border-radius: 14px;
+                background: linear-gradient(160deg, rgba(38,24,14,.94), rgba(16,12,22,.94));
+                box-shadow: 0 12px 60px rgba(255,150,60,.15), inset 0 1px 0 rgba(255,220,170,.18); color: #ffe9d0; }
+  #menu h1 { margin: 0 0 4px; font-size: 32px; letter-spacing: 3px; color: #ffd98a;
+             text-shadow: 0 0 22px rgba(255,170,60,.45); }
+  #menu h2 { margin: 0 0 12px; font-size: 12px; font-weight: 400; color: #ffb98a; letter-spacing: 2px; }
+  #menu p { font-size: 14px; line-height: 1.6; margin: 6px 0; color: #f5dfc4; }
+  #stars { text-align: center; font-size: 30px; letter-spacing: 8px; color: #ffd257; margin: 4px 0 0; min-height: 34px;
+           text-shadow: 0 0 14px rgba(255,200,60,.6); }
   #mission-btns { display: flex; gap: 8px; margin-top: 12px; }
-  #mission-btns button { flex: 1; padding: 8px 4px; font: 700 12px monospace; letter-spacing: 1px; cursor: pointer;
-                         background: #14243c; color: #bcdcff; border: 1px solid #3f6f9f; border-radius: 6px; }
-  #mission-btns button.selected { background: #1f5b91; color: #ffffff; border-color: #7fc4ff; }
-  #mission-blurb { font-size: 13px; color: #9fdcff; min-height: 2.6em; margin-top: 10px; }
-  #menu #start-btn { margin-top: 14px; padding: 10px 26px; font: 700 15px monospace; letter-spacing: 2px; cursor: pointer;
-                     background: #17456e; color: #eaf6ff; border: 1px solid #7fc4ff; border-radius: 6px; }
-  #menu #start-btn:hover { background: #1f5b91; }
-  kbd { background: #1c2a44; border: 1px solid #4d7bad; border-radius: 3px; padding: 1px 6px; font: 12px monospace; }
+  #mission-btns button { flex: 1; padding: 9px 4px; font: 700 12px monospace; letter-spacing: 1px; cursor: pointer;
+                         background: #2a1c12; color: #ffd9a8; border: 1px solid #6e4d2e; border-radius: 8px;
+                         transition: background .15s; }
+  #mission-btns button:hover { background: #3d2a18; }
+  #mission-btns button.selected { background: #8a4a22; color: #fff2df; border-color: #ffb066;
+                                  box-shadow: 0 0 14px rgba(255,150,60,.35); }
+  #mission-blurb { font-size: 13px; color: #ffcda0; min-height: 2.6em; margin-top: 10px; }
+  #menu #start-btn { margin-top: 12px; padding: 11px 30px; font: 700 15px monospace; letter-spacing: 2px; cursor: pointer;
+                     background: linear-gradient(180deg, #a05a26, #7d3f18); color: #fff3df; border: 1px solid #ffb066;
+                     border-radius: 8px; box-shadow: 0 4px 18px rgba(255,140,50,.35); }
+  #menu #start-btn:hover { background: linear-gradient(180deg, #b96a2e, #8f4a1c); }
+  kbd { background: #2c2018; border: 1px solid #6e5a3e; border-radius: 3px; padding: 1px 6px; font: 12px monospace; color: #ffe0b0; }
 </style>
 <script type="importmap">
   { "imports": { "three": "./vendor/three.module.min.js" } }
@@ -50,12 +67,12 @@
 <body>
 <canvas id="game-canvas"></canvas>
 <div id="hud">
-  <div class="panel" id="alt-box">ALT 1200 FT</div>
-  <div class="panel" id="spd-box">SPD 120 KT</div>
-  <div class="panel" id="vsi-box">V/S +500</div>
+  <div class="panel" id="alt-box">ALT 0200 FT</div>
+  <div class="panel" id="spd-box">SPD 090 KT</div>
+  <div class="panel" id="vsi-box">V/S +500 FPM</div>
   <div class="panel" id="hdg-box">
     <div id="hdg-tape"><div id="hdg-strip"></div></div>
-    <div id="hdg-readout">HDG 090</div>
+    <div id="hdg-readout">HDG 090 E</div>
   </div>
   <div class="panel" id="goal-box">THREAD THE DRIFT RINGS</div>
   <div class="panel" id="prog-box">DRIFT RING RUN · RING 1/10</div>
@@ -64,6 +81,9 @@
   <div class="panel" id="dmg-box">DMG 0%</div>
   <div class="panel" id="throttle-box">THR 65%</div>
   <div id="msg"></div>
+  <canvas id="minimap" width="188" height="188"></canvas>
+  <canvas id="fuel-dial" width="150" height="150"></canvas>
+  <canvas id="gauges" width="640" height="196"></canvas>
   <div id="help-card">
     <b>W/S</b> pitch · <b>A/D</b> roll · <b>Q/E</b> rudder<br>
     <b>Shift/Ctrl</b> throttle · <b>C</b> camera · <b>R</b> restart<br>
@@ -72,10 +92,11 @@
 </div>
 <div id="menu">
   <div class="card">
-    <h1>SKYHAVEN DRIFT</h1>
-    <h2>A SUNSET ARCHIPELAGO FLIGHT TRIAL</h2>
-    <p>Fly the <b>Puffin Mk.II</b> off Runway 09. Three sorties, one airframe:
-       rings to thread, a crate to haul, and a runway to grease.</p>
+    <h1>DUSKRUNNER</h1>
+    <h2>RACE THE DYING SUN ACROSS THE GOLDEN ISLES</h2>
+    <p>Fly the <b>Puffin Mk.II</b> off Runway 09 into a sunset of alpine islands
+       and drifting cloud decks. Three sorties, one airframe: rings to thread,
+       a crate to haul, and a runway to grease.</p>
     <p><kbd>W</kbd>/<kbd>S</kbd> pitch &nbsp; <kbd>A</kbd>/<kbd>D</kbd> roll &nbsp;
        <kbd>Q</kbd>/<kbd>E</kbd> rudder &nbsp; <kbd>Shift</kbd>/<kbd>Ctrl</kbd> throttle</p>
     <p><kbd>C</kbd> chase / cockpit &nbsp; <kbd>H</kbd> help &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> mission</p>
@@ -85,6 +106,7 @@
       <button data-mission="landing">3 · TOUCHDOWN</button>
     </div>
     <div id="mission-blurb">Thread all ten drift rings over the islands before the fuel clock runs out.</div>
+    <div id="stars"></div>
     <button id="start-btn">START ENGINE</button>
   </div>
 </div>

@@ -21,8 +21,9 @@ export const MISSION_OF = {
 // Place the aircraft mid-flight: position, heading, speed and attitude only —
 // the flight model itself keeps integrating from here.
 const SCENES = {
-  // On the deck of Runway 09, lined up, chase view.
-  lineup: { x: -90, y: 3, z: -420, yaw: 0, pitch: 0, spd: 0, ground: true, thr: 0.3, cam: 'chase' },
+  // Cover: banked golden-hour pass out of Havenrock, sun ahead, first ring dead
+  // ahead-right, wingtip trails streaming, full HUD, minimap and fuel dial up.
+  lineup: { x: -60, y: 74, z: -398, yaw: 0.14, pitch: 0.045, roll: 0.26, spd: 76, ground: false, thr: 0.85, cam: 'chase' },
   // Climbing out toward the first drift ring over Havenrock's coast.
   ring: { x: 40, y: 110, z: -300, yaw: 0.46, pitch: 0.02, spd: 62, ground: false, thr: 0.8, cam: 'chase' },
   // Same coast from the cockpit, instrument panel lit.
@@ -39,7 +40,7 @@ export function stageShot(ctx, name) {
   ac.pos.set(scene.x, scene.y, scene.z);
   ac.yaw = scene.yaw;
   ac.pitch = scene.pitch;
-  ac.roll = 0;
+  ac.roll = scene.roll ?? 0;
   ac.speed = scene.spd;
   ac.throttle = scene.thr;
   ac.onGround = scene.ground;
