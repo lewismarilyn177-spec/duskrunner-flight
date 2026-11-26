@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skyhaven Drift</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23ffd98a'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101018; font-family: "Segoe UI", Arial, sans-serif; }
+  #game-canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: absolute; inset: 0; pointer-events: none; color: #cfeaff; text-shadow: 0 0 6px rgba(0,140,255,.8); }
+  .panel { position: absolute; font: 600 15px/1.3 monospace; letter-spacing: 1px; }
+  #alt-box { right: 24px; top: 38%; text-align: right; }
+  #spd-box { right: 24px; top: 52%; text-align: right; }
+  #vsi-box { right: 24px; top: 59%; text-align: right; }
+  #hdg-box { left: 50%; transform: translateX(-50%); top: 12px; }
+  #hdg-tape { width: 260px; height: 22px; overflow: hidden; position: relative; border-bottom: 2px solid rgba(120,200,255,.7); }
+  #hdg-strip { position: absolute; top: 0; white-space: nowrap; font: 12px monospace; color: #9fdcff; }
+  #hdg-readout { text-align: center; margin-top: 2px; color: #ffd98a; background: rgba(10,14,30,.55); }
+  #goal-box { left: 50%; transform: translateX(-50%); top: 72px; text-align: center; font-size: 13px; color: #ffd98a; }
+  #prog-box { left: 50%; transform: translateX(-50%); top: 94px; text-align: center; font-size: 13px; color: #9fdcff; }
+  #score-box { left: 24px; top: 20px; }
+  #fuel-box { left: 24px; top: 44px; color: #ffd98a; }
+  #dmg-box { left: 24px; top: 68px; color: #9fdcff; }
+  #msg { left: 50%; transform: translateX(-50%); top: 30%; font-size: 22px; color: #ffe9a8; text-align: center; }
+  #throttle-box { right: 24px; bottom: 24px; text-align: right; }
+  #help-card { position: absolute; left: 24px; bottom: 24px; display: none; padding: 12px 16px; font: 13px/1.7 monospace;
+               background: rgba(10,14,30,.8); border: 1px solid rgba(120,200,255,.45); border-radius: 8px; color: #cfeaff; }
+  #menu { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+          background: rgba(8,10,22,.72); pointer-events: auto; }
+  #menu .card { max-width: 560px; padding: 28px 36px; border: 1px solid rgba(120,200,255,.5); border-radius: 10px;
+                background: rgba(12,16,34,.9); color: #dff1ff; }
+  #menu h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: 2px; color: #ffd98a; }
+  #menu h2 { margin: 0 0 14px; font-size: 13px; font-weight: 400; color: #8fc6e8; letter-spacing: 1px; }
+  #menu p { font-size: 14px; line-height: 1.6; margin: 6px 0; }
+  #mission-btns { display: flex; gap: 8px; margin-top: 12px; }
+  #mission-btns button { flex: 1; padding: 8px 4px; font: 700 12px monospace; letter-spacing: 1px; cursor: pointer;
+                         background: #14243c; color: #bcdcff; border: 1px solid #3f6f9f; border-radius: 6px; }
+  #mission-btns button.selected { background: #1f5b91; color: #ffffff; border-color: #7fc4ff; }
+  #mission-blurb { font-size: 13px; color: #9fdcff; min-height: 2.6em; margin-top: 10px; }
+  #menu #start-btn { margin-top: 14px; padding: 10px 26px; font: 700 15px monospace; letter-spacing: 2px; cursor: pointer;
+                     background: #17456e; color: #eaf6ff; border: 1px solid #7fc4ff; border-radius: 6px; }
+  #menu #start-btn:hover { background: #1f5b91; }
+  kbd { background: #1c2a44; border: 1px solid #4d7bad; border-radius: 3px; padding: 1px 6px; font: 12px monospace; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+<div id="hud">
+  <div class="panel" id="alt-box">ALT 1200 FT</div>
+  <div class="panel" id="spd-box">SPD 120 KT</div>
+  <div class="panel" id="vsi-box">V/S +500</div>
+  <div class="panel" id="hdg-box">
+    <div id="hdg-tape"><div id="hdg-strip"></div></div>
+    <div id="hdg-readout">HDG 090</div>
+  </div>
+  <div class="panel" id="goal-box">THREAD THE DRIFT RINGS</div>
+  <div class="panel" id="prog-box">DRIFT RING RUN · RING 1/10</div>
+  <div class="panel" id="score-box">SCORE 0</div>
+  <div class="panel" id="fuel-box">FUEL 165s</div>
+  <div class="panel" id="dmg-box">DMG 0%</div>
+  <div class="panel" id="throttle-box">THR 65%</div>
+  <div id="msg"></div>
+  <div id="help-card">
+    <b>W/S</b> pitch · <b>A/D</b> roll · <b>Q/E</b> rudder<br>
+    <b>Shift/Ctrl</b> throttle · <b>C</b> camera · <b>R</b> restart<br>
+    Keep speed between 58 and 170 kt: overspeed and stalls both bend the airframe.
+  </div>
+</div>
+<div id="menu">
+  <div class="card">
+    <h1>SKYHAVEN DRIFT</h1>
+    <h2>A SUNSET ARCHIPELAGO FLIGHT TRIAL</h2>
+    <p>Fly the <b>Puffin Mk.II</b> off Runway 09. Three sorties, one airframe:
+       rings to thread, a crate to haul, and a runway to grease.</p>
+    <p><kbd>W</kbd>/<kbd>S</kbd> pitch &nbsp; <kbd>A</kbd>/<kbd>D</kbd> roll &nbsp;
+       <kbd>Q</kbd>/<kbd>E</kbd> rudder &nbsp; <kbd>Shift</kbd>/<kbd>Ctrl</kbd> throttle</p>
+    <p><kbd>C</kbd> chase / cockpit &nbsp; <kbd>H</kbd> help &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> mission</p>
+    <div id="mission-btns">
+      <button data-mission="rings" class="selected">1 · RING RUN</button>
+      <button data-mission="cargo">2 · CARGO HAUL</button>
+      <button data-mission="landing">3 · TOUCHDOWN</button>
+    </div>
+    <div id="mission-blurb">Thread all ten drift rings over the islands before the fuel clock runs out.</div>
+    <button id="start-btn">START ENGINE</button>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
